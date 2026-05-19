@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق إدارة المدرسة</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="light-mode">
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+    </div>
+
+    <div id="setup-modal" class="modal active">
+        <div class="modal-content glass text-center">
+            <h2>أهلاً بك في النظام 🏫</h2>
+            <p>يرجى إضافة بيانات المدرسة للبدء</p>
+            <input type="text" id="setup-school-name" class="glass-input" placeholder="اسم المدرسة (مثال: ثانوية هبة الرحمن)">
+            <input type="date" id="setup-school-date" class="glass-input">
+            <button class="btn-3d success w-100 mt-2" onclick="saveSetup()">حفظ والدخول للنظام</button>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <div id="tab-settings" class="tab-content">
+            <div class="glass p-3 mb-3 text-center flex-between">
+                <h3 id="display-school-name" style="margin: 0;"></h3>
+                <button class="btn-3d" onclick="toggleTheme()">🌙/☀️ الوضع</button>
+            </div>
+
+            <div class="glass p-3 mb-3">
+                <h3>تعديل بيانات المدرسة</h3>
+                <input type="text" id="edit-school-name" class="glass-input" placeholder="اسم المدرسة">
+                <input type="date" id="edit-school-date" class="glass-input">
+                <button class="btn-3d success w-100 mt-1" onclick="updateSchool()">تحديث البيانات</button>
+            </div>
+
+            <div class="glass p-3 mb-3">
+                <button class="btn-3d w-100 mb-2" onclick="showModal('regions-modal')">📍 أسماء المناطق والسواق</button>
+                <h3>إدارة الصفوف</h3>
+                <div class="flex-row">
+                    <input type="text" id="new-class-name" class="glass-input m-0" placeholder="إضافة صف جديد...">
+                    <button class="btn-3d success" onclick="addClass()">إضافة</button>
+                </div>
+                <div id="classes-list" class="mt-2 list-container"></div>
+            </div>
+        </div>
+
+        <div id="tab-students" class="tab-content active-tab">
+            <div class="glass p-3 mb-3">
+                <button class="btn-3d success w-100 mb-2" onclick="openAddStudentModal()">➕ إضافة طالب جديد</button>
+                <input type="text" id="search-student" class="glass-input m-0" placeholder="🔍 ابحث عن طالب بأول حرف..." onkeyup="searchStudent()">
+            </div>
+            <div id="students-list" class="list-container pb-x"></div>
+        </div>
+
+        <div class="bottom-nav glass">
+            <button class="nav-btn" onclick="switchTab('settings')" id="nav-settings">⚙️ الإعدادات</button>
+            <button class="nav-btn active" onclick="switchTab('students')" id="nav-students">🎓 الطلاب</button>
+        </div>
+    </div>
+
+    <div id="regions-modal" class="modal">
+        <div class="modal-content glass">
+            <span class="close-btn" onclick="hideModal('regions-modal')">&times;</span>
+            <h3>إدارة المناطق</h3>
+            <div class="glass p-2 mb-2">
+                <input type="text" id="reg-name" class="glass-input" placeholder="اسم المنطقة">
+                <input type="text" id="reg-driver" class="glass-input" placeholder="اسم السائق">
+                <input type="text" id="reg-phone" class="glass-input" placeholder="رقم هاتف السائق">
+                <input type="text" id="reg-code" class="glass-input" placeholder="رمز المنطقة (أرقام)">
+                <button class="btn-3d success w-100 mt-1" onclick="addRegion()">حفظ المنطقة</button>
+            </div>
+            <div id="regions-list" class="list-container"></div>
+        </div>
+    </div>
+
+    <div id="add-student-modal" class="modal">
+        <div class="modal-content glass large">
+            <span class="close-btn" onclick="hideModal('add-student-modal')">&times;</span>
+            <h3>إضافة طالب جديد</h3>
+            <div class="grid-2">
+                <select id="std-class" class="glass-input" onchange="updateSectionDropdown()"></select>
+                <select id="std-section" class="glass-input"><option value="">اختر الشعبة</option></select>
+                <input type="text" id="std-reg" class="glass-input" placeholder="القيد">
+                <input type="text" id="std-name" class="glass-input" placeholder="الاسم الثلاثي">
+                <input type="text" id="std-phone" class="glass-input" placeholder="رقم الموبايل">
+                <input type="number" id="std-fee" class="glass-input" step="0.25" placeholder="القسط الكلي (د.ع)">
+                <input type="text" id="std-reg-code" class="glass-input" placeholder="رمز المنطقة" onkeyup="checkRegionCode()">
+            </div>
+            
+            <div class="glass p-2 mt-1 mb-2">
+                <small>معلومات النقل التلقائية:</small>
+                <div class="flex-row mt-1">
+                    <input type="text" id="std-reg-name" class="glass-input m-0" placeholder="المنطقة" disabled>
+                    <input type="text" id="std-driver-name" class="glass-input m-0" placeholder="السائق" disabled>
+                    <input type="text" id="std-driver-phone" class="glass-input m-0" placeholder="الهاتف" disabled>
+                </div>
+            </div>
+
+            <div class="flex-between mb-1">
+                <h4>الأخوة المضافين:</h4>
+                <button class="btn-3d" onclick="showModal('add-sibling-modal')">➕ إضافة أخ</button>
+            </div>
+            <div id="siblings-temp-list" class="list-container mb-2"></div>
+
+            <button class="btn-3d success w-100" onclick="saveStudent()">💾 حفظ الطالب</button>
+        </div>
+    </div>
+
+    <div id="add-sibling-modal" class="modal" style="z-index: 2000;">
+        <div class="modal-content glass">
+            <span class="close-btn" onclick="hideModal('add-sibling-modal')">&times;</span>
+            <h3>إضافة أخ</h3>
+            <input type="text" id="sib-reg" class="glass-input" placeholder="القيد">
+            <input type="text" id="sib-name" class="glass-input" placeholder="الاسم الثلاثي">
+            <select id="sib-class" class="glass-input" onchange="updateSibSectionDropdown()"></select>
+            <select id="sib-section" class="glass-input"><option value="">اختر الشعبة</option></select>
+            <button class="btn-3d success w-100 mt-2" onclick="saveSiblingTemp()">حفظ الأخ</button>
+        </div>
+    </div>
+
+    <div id="student-profile-modal" class="modal">
+        <div class="modal-content glass large">
+            <span class="close-btn" onclick="hideModal('student-profile-modal')">&times;</span>
+            <div class="flex-between">
+                <h2 id="prof-name"></h2>
+                <span class="glass p-1">القيد: <b id="prof-reg"></b></span>
+            </div>
+            
+            <div class="grid-3 mt-2 mb-2 text-center">
+                <div class="glass p-2">الكلي<br><b id="prof-total">0</b></div>
+                <div class="glass p-2" style="color: #2ecc71;">الواصل<br><b id="prof-paid">0</b></div>
+                <div class="glass p-2" style="color: #e74c3c;">المتبقي<br><b id="prof-rem">0</b></div>
+            </div>
+
+            <div class="grid-2 mb-2">
+                <button class="btn-3d success" onclick="showModal('payment-modal')">💰 تسديد</button>
+                <button class="btn-3d" onclick="openGrades()">📊 الدرجات</button>
+            </div>
+
+            <button class="btn-3d w-100 mb-1" onclick="printReceipt()">🖨️ طباعة وصل A4</button>
+            <button class="btn-3d success w-100" onclick="exportStudentExcel()">📉 تصدير ملف إكسل للطالب</button>
+        </div>
+    </div>
+
+    <div id="payment-modal" class="modal" style="z-index: 2000;">
+        <div class="modal-content glass">
+            <span class="close-btn" onclick="hideModal('payment-modal')">&times;</span>
+            <h3>تسديد قسط</h3>
+            <div class="flex-row mt-2 mb-2">
+                <input type="number" id="pay-amount" class="glass-input m-0" placeholder="أدخل المبلغ">
+                <button class="btn-3d success" onclick="submitPayment()">حفظ</button>
+            </div>
+            <h4>معاملات التسديد:</h4>
+            <div id="payments-history" class="list-container"></div>
+        </div>
+    </div>
+
+    <div id="grades-modal" class="modal" style="z-index: 2000;">
+        <div class="modal-content glass" style="max-width: 95%; overflow-x: auto;">
+            <span class="close-btn" onclick="hideModal('grades-modal')">&times;</span>
+            <div class="flex-between mb-2">
+                <h3>سجل الدرجات</h3>
+                <button class="btn-3d" onclick="printGrades()">🖨️ طباعة A4</button>
+            </div>
+            <div id="grades-table-container"></div>
+            <button class="btn-3d success w-100 mt-2" onclick="saveGrades()">💾 حفظ الدرجات</button>
+        </div>
+    </div>
+
+    <div id="print-area"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
