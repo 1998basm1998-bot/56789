@@ -11,6 +11,8 @@
     --btn-success-shadow: #0e7a71;
     --btn-danger: linear-gradient(135deg, #ff416c, #ff4b2b);
     --btn-danger-shadow: #cc3456;
+    --btn-warning: linear-gradient(135deg, #f6d365, #fda085);
+    --btn-warning-shadow: #d18f3a;
 }
 
 body.dark-mode {
@@ -59,7 +61,11 @@ body.dark-mode .glass-input { background: rgba(0,0,0,0.3); color: #fff; }
 .btn-3d.success:active { box-shadow: 0 0px 0 var(--btn-success-shadow); }
 .btn-3d.danger { background: var(--btn-danger); box-shadow: 0 5px 0 var(--btn-danger-shadow), 0 10px 10px rgba(0,0,0,0.2); }
 .btn-3d.danger:active { box-shadow: 0 0px 0 var(--btn-danger-shadow); }
+.btn-3d.warning { background: var(--btn-warning); box-shadow: 0 5px 0 var(--btn-warning-shadow), 0 10px 10px rgba(0,0,0,0.2); color: #000; }
+.btn-3d.warning:active { box-shadow: 0 0px 0 var(--btn-warning-shadow); }
+
 .btn-small { padding: 6px 12px; font-size: 14px; box-shadow: 0 3px 0 var(--btn-danger-shadow); }
+.btn-small.warning { box-shadow: 0 3px 0 var(--btn-warning-shadow); }
 .btn-small:active { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
 
 /* تخطيط ومسافات */
@@ -70,21 +76,23 @@ body.dark-mode .glass-input { background: rgba(0,0,0,0.3); color: #fff; }
 .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 .w-100 { width: 100%; } .text-center { text-align: center; }
 .p-1 { padding: 5px; } .p-2 { padding: 10px; } .p-3 { padding: 20px; }
-.m-0 { margin: 0 !important; } .mt-1 { margin-top: 10px; } .mt-2 { margin-top: 20px; }
+.m-0 { margin: 0 !important; } .mt-1 { margin-top: 10px; } .mt-2 { margin-top: 20px; } .mt-3 { margin-top: 30px; }
 .mb-1 { margin-bottom: 10px; } .mb-2 { margin-bottom: 20px; } .mb-3 { margin-bottom: 30px; }
-.pb-x { padding-bottom: 80px; }
+.pb-x { padding-bottom: 90px; }
 
 /* التبويبات السفلية */
 .tab-content { display: none; animation: fadeIn 0.3s; max-width: 800px; margin: 20px auto; }
 .active-tab { display: block; }
 .bottom-nav {
     position: fixed; bottom: 0; left: 0; width: 100%;
-    display: flex; justify-content: space-around; padding: 10px;
+    display: flex; justify-content: flex-start; padding: 10px;
     border-radius: 20px 20px 0 0; z-index: 100;
+    overflow-x: auto; white-space: nowrap; gap: 15px; scrollbar-width: none;
 }
+.bottom-nav::-webkit-scrollbar { display: none; }
 .nav-btn {
-    background: transparent; border: none; font-size: 18px; font-weight: bold;
-    color: var(--text-color); cursor: pointer; opacity: 0.6; transition: 0.3s;
+    background: transparent; border: none; font-size: 16px; font-weight: bold;
+    color: var(--text-color); cursor: pointer; opacity: 0.6; transition: 0.3s; padding: 5px;
 }
 .nav-btn.active { opacity: 1; transform: scale(1.1); color: #8e44ad; }
 body.dark-mode .nav-btn.active { color: #a29bfe; }
@@ -94,7 +102,7 @@ body.dark-mode .nav-btn.active { color: #a29bfe; }
 .list-item { background: rgba(255,255,255,0.15); border: 1px solid var(--glass-border); padding: 15px; border-radius: 10px; transition: 0.2s; }
 .list-item:hover { background: rgba(255,255,255,0.25); transform: scale(1.01); }
 
-/* النوافذ (Modals) */
+/* النوافذ (Modals) والتنبيهات ثلاثية الأبعاد */
 .modal {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 10px;
@@ -102,14 +110,18 @@ body.dark-mode .nav-btn.active { color: #a29bfe; }
 .modal.active { display: flex; animation: fadeIn 0.3s; }
 .modal-content { width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; position: relative; }
 .modal-content.large { max-width: 900px; }
-.close-btn { position: absolute; left: 15px; top: 10px; font-size: 28px; font-weight: bold; color: #ff4d4f; cursor: pointer; }
+.close-btn { position: absolute; left: 15px; top: 10px; font-size: 28px; font-weight: bold; color: #ff4d4f; cursor: pointer; z-index: 10;}
+
+#alert-box { transform: scale(0.5) rotateX(20deg); opacity: 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); perspective: 1000px; }
+#custom-alert.active #alert-box { transform: scale(1) rotateX(0deg); opacity: 1; }
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-/* جدول الدرجات */
+/* جدول الدرجات المطور */
 .grades-tbl { width: 100%; border-collapse: collapse; text-align: center; background: #fff; color: #000; min-width: 800px;}
 .grades-tbl th, .grades-tbl td { border: 2px solid #000; padding: 5px; font-weight: bold; font-size: 14px;}
-.grades-tbl input { width: 40px; border: none; text-align: center; font-weight: bold; background: transparent; outline: none;}
+.grades-tbl input { width: 45px; border: none; text-align: center; font-weight: bold; background: transparent; outline: none; padding: 2px; }
+.grades-tbl input.sub-name { width: 85px; text-align: center; color: #000;}
 .bg-yellow { background: #ffff00 !important; }
 .bg-blue { background: #1a4d94 !important; color: #fff; }
 
